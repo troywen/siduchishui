@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四渡赤水 · 战役推演详解</title>
+<style>
+/* ============ 设计系统：1935 军用作战地图 ============ */
+:root{
+  --paper:#EDE4D0;
+  --paper-2:#E4D9BF;
+  --paper-3:#D8CBAE;
+  --ink:#2B2620;
+  --ink-soft:#5A5044;
+  --red:#A62B1F;
+  --red-bright:#C53A28;
+  --red-faint:rgba(166,43,31,.14);
+  --blue:#2E4057;
+  --blue-bright:#3E5A7A;
+  --blue-faint:rgba(46,64,87,.12);
+  --gold:#A8762A;
+  --green:#4A5D43;
+  --line:rgba(43,38,32,.35);
+  --hair:rgba(43,38,32,.16);
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Source Han Sans SC","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 800px at 20% -10%, rgba(255,252,240,.55), transparent 60%),
+    radial-gradient(900px 700px at 110% 110%, rgba(120,90,40,.14), transparent 55%),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(90,70,40,.018) 3px 4px),
+    var(--paper);
+  line-height:1.75;
+  overflow-x:hidden;
+}
+::selection{background:var(--red);color:#F6EEDD}
+
+/* ============ 首屏 ============ */
+.hero{
+  min-height:92vh;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:2rem;
+  max-width:1200px;
+  margin:0 auto;
+  padding:4rem 2rem 3rem;
+  position:relative;
+}
+.hero-main h1{
+  font-family:var(--serif);
+  font-weight:900;
+  font-size:clamp(3rem,9vw,7rem);
+  letter-spacing:.08em;
+  line-height:1.05;
+  color:var(--red);
+  text-shadow:2px 2px 0 rgba(166,43,31,.12);
+}
+.hero-sub{
+  margin-top:1.2rem;
+  font-family:var(--serif);
+  font-size:clamp(1rem,2vw,1.35rem);
+  color:var(--ink-soft);
+  letter-spacing:.3em;
+}
+.hero-desc{
+  margin-top:1.6rem;
+  max-width:34em;
+  color:var(--ink-soft);
+  font-size:.98rem;
+}
+.hero-stats{
+  margin-top:2.4rem;
+  display:flex;
+  flex-wrap:wrap;
+  gap:0;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.hero-stats .stat{
+  padding:1rem 1.6rem 1rem 0;
+  margin-right:1.6rem;
+  border-right:1px solid var(--hair);
+}
+.hero-stats .stat:last-child{border-right:none}
+.stat b{
+  display:block;
+  font-family:var(--serif);
+  font-size:1.9rem;
+  color:var(--ink);
+  line-height:1.2;
+}
+.stat b em{font-style:normal;color:var(--red);font-size:1.1rem}
+.stat span{font-size:.78rem;color:var(--ink-soft);letter-spacing:.12em}
+.hero-seal{
+  writing-mode:vertical-rl;
+  font-family:var(--serif);
+  font-size:clamp(1.4rem,3vw,2.2rem);
+  letter-spacing:.5em;
+  color:var(--paper);
+  background:var(--red);
+  padding:1.4rem .7rem;
+  box-shadow:4px 4px 0 rgba(43,38,32,.2);
+  user-select:none;
+}
+.scroll-hint{
+  position:absolute;
+  left:2rem;bottom:1.4rem;
+  font-size:.78rem;
+  letter-spacing:.35em;
+  color:var(--ink-soft);
+  animation:hint 2.2s ease-in-out infinite;
+}
+@keyframes hint{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(6px);opacity:1}}
+
+/* ============ 步骤导航 ============ */
+.stepnav{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:linear-gradient(rgba(237,228,208,.96),rgba(237,228,208,.92));
+  backdrop-filter:blur(4px);
+  border-top:2px solid var(--ink);
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:center;
+  gap:.2rem;
+  padding:.5rem .6rem;
+  flex-wrap:wrap;
+}
+.stepnav button{
+  font-family:var(--sans);
+  font-size:.82rem;
+  letter-spacing:.08em;
+  color:var(--ink-soft);
+  background:transparent;
+  border:1px solid transparent;
+  padding:.42rem .8rem;
+  cursor:pointer;
+  border-radius:2px;
+  transition:all .25s ease;
+}
+.stepnav button:hover{color:var(--red);border-color:var(--line)}
+.stepnav button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.stepnav button.on{
+  color:#F6EEDD;
+  background:var(--red);
+  border-color:var(--red);
+}
+.stepnav button .no{font-family:var(--serif);margin-right:.25em}
+
+/* ============ 主体布局：左图右文 ============ */
+.stage{
+  max-width:1400px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(380px,46%) minmax(0,1fr);
+  gap:0 2.2rem;
+  padding:2rem;
+  align-items:start;
+}
+.map-panel{
+  position:sticky;
+  top:56px;
+  padding:.5rem 0 1rem;
+}
+.map-frame{
+  border:2px solid var(--ink);
+  background:var(--paper-2);
+  box-shadow:6px 6px 0 rgba(43,38,32,.18);
+  padding:.6rem;
+}
+.map-frame svg{display:block;width:100%;height:auto}
+.map-caption{
+  margin-top:.7rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:1rem;
+  border-top:1px solid var(--line);
+  padding-top:.55rem;
+}
+.map-caption .mc-title{font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--red)}
+.map-caption .mc-date{font-size:.78rem;color:var(--ink-soft);letter-spacing:.1em;white-space:nowrap}
+.map-note{font-size:.72rem;color:var(--ink-soft);margin-top:.35rem;opacity:.8}
+
+/* 章节 */
+.chapters{min-width:0}
+.chapter{
+  border-left:3px solid var(--hair);
+  padding:1.4rem 0 2.6rem 1.6rem;
+  margin-bottom:1.4rem;
+  opacity:.55;
+  transition:opacity .5s ease,border-color .5s ease;
+  min-height:70vh;
+  scroll-margin-top:70px;
+}
+.chapter.active{opacity:1;border-left-color:var(--red)}
+.ch-eyebrow{
+  font-size:.75rem;
+  letter-spacing:.4em;
+  color:var(--gold);
+  margin-bottom:.4rem;
+}
+.chapter h2{
+  font-family:var(--serif);
+  font-size:clamp(1.5rem,3vw,2.1rem);
+  line-height:1.3;
+  margin-bottom:.3rem;
+}
+.chapter h2 .rh{color:var(--red)}
+.ch-date{font-size:.8rem;color:var(--ink-soft);letter-spacing:.15em;margin-bottom:1.1rem}
+.ch-lede{
+  font-size:.95rem;
+  color:var(--ink);
+  max-width:40em;
+  padding:.8rem 1rem;
+  background:rgba(255,252,240,.5);
+  border:1px solid var(--hair);
+  border-left:3px solid var(--gold);
+  margin-bottom:1.4rem;
+}
+
+/* 小节标题 */
+h3.blk{
+  font-family:var(--serif);
+  font-size:1rem;
+  letter-spacing:.25em;
+  color:var(--ink);
+  margin:1.5rem 0 .8rem;
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+}
+h3.blk::after{content:"";flex:1;height:1px;background:var(--hair)}
+h3.blk .tag{
+  font-family:var(--sans);
+  font-size:.65rem;
+  letter-spacing:.1em;
+  color:var(--paper);
+  background:var(--ink-soft);
+  padding:.1em .5em;
+  border-radius:2px;
+}
+
+/* 兵力条图 */
+.forces{display:flex;flex-direction:column;gap:.7rem;max-width:560px}
+.force-row{display:grid;grid-template-columns:5.5em 1fr auto;align-items:center;gap:.7rem;font-size:.85rem}
+.force-row .fname{white-space:nowrap}
+.force-row .fname small{display:block;font-size:.68rem;color:var(--ink-soft);letter-spacing:.05em}
+.bar-track{
+  height:22px;
+  background:rgba(43,38,32,.07);
+  border:1px solid var(--hair);
+  position:relative;
+}
+.bar-fill{
+  height:100%;
+  width:0;
+  transition:width 1.4s cubic-bezier(.22,.8,.3,1);
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+}
+.bar-fill.r{background:repeating-linear-gradient(45deg,var(--red),var(--red) 6px,var(--red-bright) 6px,var(--red-bright) 12px)}
+.bar-fill.b{background:repeating-linear-gradient(45deg,var(--blue),var(--blue) 6px,var(--blue-bright) 6px,var(--blue-bright) 12px)}
+.force-row .fnum{font-family:var(--serif);font-weight:700;font-size:1rem;min-width:5.5em;text-align:right;white-space:nowrap}
+.fnum small{font-weight:400;font-size:.68rem;color:var(--ink-soft)}
+.chapter.active .bar-fill{width:var(--w)}
+.force-note{font-size:.76rem;color:var(--ink-soft);margin-top:.3rem}
+
+/* 人物卡片 */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+.person{
+  border:1px solid var(--hair);
+  background:rgba(255,252,240,.55);
+  padding:.6rem .7rem;
+  position:relative;
+}
+.person::before{
+  content:"";
+  position:absolute;left:0;top:0;bottom:0;width:3px;
+}
+.person.r::before{background:var(--red)}
+.person.b::before{background:var(--blue)}
+.person .p-name{font-family:var(--serif);font-weight:700;font-size:1rem}
+.person .p-role{font-size:.7rem;color:var(--gold);letter-spacing:.05em;margin:.1rem 0 .3rem}
+.person .p-desc{font-size:.76rem;color:var(--ink-soft);line-height:1.6}
+
+/* 地理说明 */
+.geo{
+  font-size:.87rem;
+  color:var(--ink);
+  background:linear-gradient(rgba(74,93,67,.08),rgba(74,93,67,.03));
+  border:1px solid rgba(74,93,67,.3);
+  padding:.9rem 1.1rem;
+}
+.geo ul{list-style:none}
+.geo li{padding-left:1.3em;position:relative;margin:.35rem 0}
+.geo li::before{content:"◈";position:absolute;left:0;color:var(--green);font-size:.8em;top:.35em}
+.geo b{color:var(--green)}
+
+/* 决策双栏 */
+.decision{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.mind{
+  border:1px solid var(--hair);
+  padding:1rem 1.1rem;
+  background:rgba(255,252,240,.5);
+}
+.mind.red{border-top:4px solid var(--red)}
+.mind.blue{border-top:4px solid var(--blue)}
+.mind h4{
+  font-family:var(--serif);
+  font-size:1.02rem;
+  margin-bottom:.15rem;
+}
+.mind.red h4{color:var(--red)}
+.mind.blue h4{color:var(--blue)}
+.mind .who{font-size:.72rem;color:var(--ink-soft);margin-bottom:.7rem;letter-spacing:.08em}
+.mind ul{list-style:none}
+.mind li{
+  font-size:.84rem;
+  padding:.5rem 0 .5rem 1.4em;
+  position:relative;
+  border-top:1px dashed var(--hair);
+  line-height:1.65;
+}
+.mind li:first-child{border-top:none}
+.mind li::before{
+  position:absolute;left:0;top:.55rem;
+  font-family:var(--serif);
+  font-weight:700;
+}
+.mind.red li::before{content:"▸";color:var(--red)}
+.mind.blue li::before{content:"▹";color:var(--blue)}
+.verdict{
+  margin-top:1rem;
+  font-size:.85rem;
+  padding:.7rem 1rem;
+  border:1px dashed var(--gold);
+  color:var(--ink);
+  background:rgba(168,118,42,.07);
+}
+.verdict b{color:var(--gold)}
+
+/* ============ 总结区 ============ */
+.summary{max-width:1200px;margin:0 auto;padding:2.5rem 2rem 1rem}
+.sum-block{margin-bottom:3.2rem}
+.sum-block>h2{
+  font-family:var(--serif);
+  font-size:clamp(1.6rem,3.4vw,2.3rem);
+  margin-bottom:.4rem;
+}
+.sum-block>h2 .rh{color:var(--red)}
+.sum-sub{color:var(--ink-soft);font-size:.9rem;margin-bottom:1.6rem;max-width:44em}
+
+.bigbars{display:flex;flex-direction:column;gap:1.1rem;max-width:820px}
+.bigbar .bb-head{display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;margin-bottom:.3rem}
+.bigbar .bb-head b{font-family:var(--serif);font-size:1.25rem}
+.bigbar .bb-head b small{font-size:.72rem;color:var(--ink-soft);font-weight:400}
+.bb-track{height:34px;border:1px solid var(--line);background:rgba(43,38,32,.06)}
+.bb-fill{height:100%;width:0;transition:width 1.8s cubic-bezier(.22,.8,.3,1)}
+.bb-fill.r{background:var(--red)}
+.bb-fill.b{background:var(--blue)}
+.sum-block.active .bb-fill{width:var(--w)}
+
+.org{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.org-col{border:1px solid var(--hair);padding:1.1rem 1.2rem;background:rgba(255,252,240,.5)}
+.org-col h4{font-family:var(--serif);font-size:1.05rem;margin-bottom:.6rem}
+.org-col.red h4{color:var(--red)}
+.org-col.blue h4{color:var(--blue)}
+.org-col ul{list-style:none;font-size:.85rem}
+.org-col li{padding:.4rem 0;border-top:1px dashed var(--hair)}
+.org-col li:first-child{border-top:none}
+.org-col b{font-family:var(--serif)}
+.org-col span{color:var(--ink-soft);font-size:.78rem;display:block}
+
+/* 时间轴 */
+.timeline{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(150px,1fr);
+  overflow-x:auto;
+  border-top:2px solid var(--ink);
+  padding-top:0;
+  scrollbar-width:thin;
+}
+.tl-item{
+  padding:1rem .9rem 1.4rem;
+  border-right:1px solid var(--hair);
+  position:relative;
+  font-size:.8rem;
+  color:var(--ink-soft);
+}
+.tl-item::before{
+  content:"";
+  position:absolute;
+  top:-6px;left:.9rem;
+  width:10px;height:10px;
+  background:var(--paper);
+  border:2px solid var(--red);
+  transform:rotate(45deg);
+}
+.tl-item b{display:block;font-family:var(--serif);color:var(--red);font-size:.95rem;margin-bottom:.3rem}
+.tl-item.hl{background:var(--red-faint)}
+
+/* 战果统计 */
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem}
+.result-card{
+  border:1px solid var(--hair);
+  background:rgba(255,252,240,.55);
+  padding:1rem 1.1rem;
+  text-align:left;
+}
+.result-card b{
+  display:block;
+  font-family:var(--serif);
+  font-size:2rem;
+  color:var(--red);
+  line-height:1.15;
+}
+.result-card b small{font-size:1rem}
+.result-card span{font-size:.78rem;color:var(--ink-soft)}
+
+.quote{
+  margin:3rem auto 1rem;
+  max-width:720px;
+  text-align:center;
+  font-family:var(--serif);
+  font-size:clamp(1.2rem,2.6vw,1.7rem);
+  line-height:2;
+  color:var(--ink);
+  padding:2rem 1rem;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.quote .q-red{color:var(--red)}
+.quote cite{display:block;font-family:var(--sans);font-style:normal;font-size:.78rem;color:var(--ink-soft);margin-top:1rem;letter-spacing:.1em}
+
+footer{
+  max-width:1200px;
+  margin:0 auto;
+  padding:1.6rem 2rem 3rem;
+  font-size:.74rem;
+  color:var(--ink-soft);
+  border-top:1px solid var(--hair);
+  line-height:1.9;
+}
+
+/* ============ SVG 地图样式 ============ */
+.map-bg{fill:var(--paper-2)}
+.river{fill:none;stroke:#5B7B8C;stroke-width:7;stroke-linecap:round;opacity:.85}
+.river-thin{fill:none;stroke:#5B7B8C;stroke-width:3.4;stroke-linecap:round;opacity:.8}
+.river-name{fill:#41606F;font-size:15px;letter-spacing:6px;font-family:var(--serif)}
+.prov{fill:none;stroke:var(--ink-soft);stroke-width:1.2;stroke-dasharray:7 6;opacity:.5}
+.prov-name{fill:var(--ink-soft);font-size:20px;font-family:var(--serif);opacity:.65;letter-spacing:4px}
+.city-dot{fill:var(--ink)}
+.city-name{fill:var(--ink);font-size:13.5px;font-family:var(--sans)}
+.city-name.small{font-size:12px;fill:var(--ink-soft)}
+.ferry{fill:#F6EEDD;stroke:var(--gold);stroke-width:2}
+.ferry-name{fill:#7A5A1E;font-size:12.5px;font-family:var(--sans)}
+.legend{font-size:12px;font-family:var(--sans);fill:var(--ink-soft)}
+
+.route-red{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.route-red-dash{stroke-dasharray:10 7}
+.route-blue{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 7}
+.rgroup{opacity:0;transition:opacity .5s ease}
+.rgroup .route-red{stroke-dasharray:100;stroke-dashoffset:100}
+.rgroup .route-blue{opacity:0;transition:opacity .9s ease .8s}
+.rgroup .lbl{opacity:0;transition:opacity .6s ease}
+.rgroup .cap{opacity:0;transition:opacity .6s ease .9s}
+.rgroup.active{opacity:1}
+.rgroup.active .route-red{stroke-dashoffset:0;transition:stroke-dashoffset 2.2s cubic-bezier(.4,.1,.3,1) .15s,opacity .5s ease}
+.rgroup.active .route-blue{opacity:1}
+.rgroup.active .lbl{opacity:1;transition:opacity .6s ease 1.6s}
+.rgroup.active .cap{opacity:1}
+.rgroup.trace{opacity:1}
+.rgroup.trace .route-red{stroke-dashoffset:0;stroke-width:2.4;opacity:.28;transition:stroke-dashoffset .01s,opacity .6s ease}
+.rgroup.trace .route-blue{opacity:0;transition:opacity .4s ease}
+.rgroup.trace .lbl,.rgroup.trace .cap{opacity:0;transition:opacity .3s ease}
+.lbl{font-family:var(--serif);font-weight:700}
+.lbl.red{fill:var(--red)}
+.lbl.blue{fill:var(--blue)}
+.cap{font-family:var(--sans);font-size:12px;fill:var(--ink-soft)}
+
+/* ============ 地图增强元素 ============ */
+.wash-sichuan{fill:rgba(96,116,72,.09)}
+.wash-guizhou{fill:rgba(150,110,60,.10)}
+.wash-yunnan{fill:rgba(110,90,120,.08)}
+.map-inner-frame{fill:none;stroke:var(--ink);stroke-width:1;opacity:.45}
+.grat{stroke:var(--ink-soft);stroke-width:1;opacity:.4}
+.river-glow{fill:none;stroke:rgba(91,123,140,.26);stroke-width:11;stroke-linecap:round}
+.mtn{fill:none;stroke:#6B5B3E;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;opacity:.8}
+.mtn-name{fill:#6B5B3E;font-size:12.5px;font-family:var(--serif);opacity:.85;letter-spacing:3px}
+.battle{fill:#C09A3E;stroke:#7A5A1E;stroke-width:.8}
+.plan-route{fill:none;stroke:#8A8070;stroke-width:2.6;stroke-dasharray:5 6;opacity:.95}
+.plan-name{fill:#8A8070;font-size:12px;font-family:var(--sans)}
+.hot{opacity:0;transition:opacity .5s ease 1.4s}
+.hot circle{fill:none;stroke:var(--red);stroke-width:2.2;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+.rgroup.active .hot{opacity:1}
+.rgroup.trace .hot{opacity:0;transition:opacity .3s ease}
+@keyframes pulse{0%{transform:scale(.55);opacity:.95}70%{transform:scale(1.7);opacity:0}100%{transform:scale(1.7);opacity:0}}
+.mc-note{font-size:.76rem;color:var(--ink-soft);margin-top:.3rem}
+
+/* ============ 地理棋盘 ============ */
+.geoboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
+.geo-cell{border:1px solid var(--hair);background:rgba(255,252,240,.55);padding:1rem 1.1rem}
+.geo-cell h4{font-family:var(--serif);font-size:1rem;margin-bottom:.4rem}
+.geo-cell p{font-size:.82rem;color:var(--ink-soft);line-height:1.75}
+
+/* ============ 响应式 ============ */
+@media (max-width:960px){
+  .stage{grid-template-columns:1fr;padding:1rem}
+  .map-panel{position:sticky;top:44px;z-index:40;background:var(--paper);padding-bottom:.4rem}
+  .map-frame svg{max-height:52vh}
+  .chapter{min-height:0;padding-left:1rem}
+  .decision{grid-template-columns:1fr}
+  .org{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;min-height:0;padding-top:3rem}
+  .hero-seal{writing-mode:horizontal-tb;letter-spacing:.8em;padding:.5rem 1rem;width:max-content}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .rgroup .route-red,.rgroup .route-blue{stroke-dashoffset:0 !important}
+  .rgroup .lbl{opacity:1 !important}
+  .rgroup.active .bar-fill{width:var(--w)}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 首屏 ================= -->
+<header class="hero">
+  <div class="hero-main">
+    <h1>四渡赤水</h1>
+    <div class="hero-sub">一九三五年 · 川黔滇边境 · 三个月机动战</div>
+    <p class="hero-desc">
+      湘江血战之后，中央红军从八万六千人减至三万余。蒋介石调集四十万重兵，
+      计划在长江以南、赤水河以东一举围歼。此后三个月，红军在川黔滇三省边界来回穿插，
+      四次渡过赤水河，把十倍于己的追兵调动得团团转，最终巧渡金沙江、跳出合围圈。
+      向下滚动，随态势地图逐步复盘每一次渡河时双方的兵力、人物、地理与决策。
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><b>3万 <em>对</em> 40万</b><span>双方兵力约数对比</span></div>
+      <div class="stat"><b>4 次</b><span>来回飞渡赤水河</span></div>
+      <div class="stat"><b>3 个月</b><span>1935.1 — 1935.5</span></div>
+      <div class="stat"><b>6 个</b><span>主要渡口与要地</span></div>
+    </div>
+  </div>
+  <div class="hero-seal">得意之笔</div>
+  <div class="scroll-hint">向下滚动 · 开始推演 ▼</div>
+</header>
+
+<!-- ================= 步骤导航 ================= -->
+<nav class="stepnav" id="stepnav" aria-label="战役步骤导航">
+  <button data-goto="0" class="on"><span class="no">〇</span>序幕·合围</button>
+  <button data-goto="1"><span class="no">壹</span>一渡赤水</button>
+  <button data-goto="2"><span class="no">贰</span>二渡赤水</button>
+  <button data-goto="3"><span class="no">叁</span>三渡赤水</button>
+  <button data-goto="4"><span class="no">肆</span>四渡赤水</button>
+  <button data-goto="5"><span class="no">终</span>巧渡金沙江</button>
+</nav>
+
+<!-- ================= 主体 ================= -->
+<main class="stage">
+  <!-- 左侧：态势地图 -->
+  <div class="map-panel">
+    <div class="map-frame">
+      <svg viewBox="0 0 720 880" role="img" aria-label="四渡赤水战役态势示意图">
+        <defs>
+          <marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#A62B1F"></path>
+          </marker>
+          <marker id="arrB" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#2E4057"></path>
+          </marker>
+          <marker id="arrG" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#8A8070"></path>
+          </marker>
+        </defs>
+
+        <rect class="map-bg" x="0" y="0" width="720" height="880"></rect>
+
+        <!-- 三省底色晕染 -->
+        <ellipse class="wash-sichuan" cx="230" cy="150" rx="270" ry="180"></ellipse>
+        <ellipse class="wash-guizhou" cx="560" cy="500" rx="230" ry="300"></ellipse>
+        <ellipse class="wash-yunnan" cx="160" cy="720" rx="230" ry="220"></ellipse>
+
+        <!-- 内框与经纬刻度 -->
+        <rect class="map-inner-frame" x="10" y="10" width="700" height="860"></rect>
+        <path class="grat" d="M96,10v7 M184,10v7 M272,10v7 M360,10v7 M448,10v7 M536,10v7 M624,10v7 M96,870v-7 M184,870v-7 M272,870v-7 M360,870v-7 M448,870v-7 M536,870v-7 M624,870v-7 M10,96h7 M10,184h7 M10,272h7 M10,360h7 M10,448h7 M10,536h7 M10,624h7 M10,712h7 M10,800h7 M710,96h-7 M710,184h-7 M710,272h-7 M710,360h-7 M710,448h-7 M710,536h-7 M710,624h-7 M710,712h-7 M710,800h-7"></path>
+
+        <!-- 省界（示意） -->
+        <path class="prov" d="M305,92 C380,140 430,200 450,280 C465,340 460,420 440,500 C430,540 425,575 420,610"></path>
+        <path class="prov" d="M30,520 C150,542 280,528 420,560"></path>
+        <text class="prov-name" x="150" y="42">四 川</text>
+        <text class="prov-name" x="600" y="500">贵 州</text>
+        <text class="prov-name" x="140" y="660">云 南</text>
+
+        <!-- 江河（底层晕染 + 主线） -->
+        <path class="river-glow" d="M-10,130 C120,80 260,70 400,85 C540,100 640,85 730,60"></path>
+        <path class="river-glow" d="M350,480 C330,430 345,390 362,345 C375,305 340,270 322,232 C305,195 300,150 305,92"></path>
+        <path class="river" d="M-10,130 C120,80 260,70 400,85 C540,100 640,85 730,60"></path>
+        <text class="river-name" x="480" y="58">长 江</text>
+        <path class="river" d="M350,480 C330,430 345,390 362,345 C375,305 340,270 322,232 C305,195 300,150 305,92"></path>
+        <text class="river-name" x="246" y="330" transform="rotate(-84 246 330)">赤 水 河</text>
+        <path class="river-thin" d="M380,620 C470,600 570,615 730,590"></path>
+        <text class="river-name" x="620" y="572" style="font-size:13px">乌 江</text>
+        <path class="river-thin" d="M95,-10 C70,90 55,180 62,300 C66,360 60,420 55,480"></path>
+        <text class="river-name" x="78" y="330" transform="rotate(-82 78 330)" style="font-size:13px">金沙江</text>
+
+        <!-- 山脉 -->
+        <path class="mtn" d="M508,368 l8,-11 l8,11 M530,364 l8,-11 l8,11 M552,362 l8,-11 l8,11"></path>
+        <text class="mtn-name" x="514" y="392">大娄山</text>
+        <path class="mtn" d="M96,448 l8,-11 l8,11 M120,444 l8,-11 l8,11 M144,442 l8,-11 l8,11 M168,444 l8,-11 l8,11 M130,486 l8,-11 l8,11 M154,488 l8,-11 l8,11 M178,486 l8,-11 l8,11"></path>
+        <text class="mtn-name" x="112" y="518">乌蒙山</text>
+
+        <!-- 城镇 -->
+        <g>
+          <circle class="city-dot" cx="540" cy="465" r="4.5"></circle>
+          <text class="city-name" x="552" y="470">遵义</text>
+          <circle class="city-dot" cx="478" cy="345" r="3.5"></circle>
+          <text class="city-name small" x="488" y="341">桐梓</text>
+          <circle class="city-dot" cx="498" cy="405" r="3"></circle>
+          <text class="city-name small" x="508" y="409">娄山关</text>
+          <circle class="city-dot" cx="428" cy="478" r="3"></circle>
+          <text class="city-name small" x="414" y="500">鲁班场</text>
+          <circle class="city-dot" cx="168" cy="305" r="4"></circle>
+          <text class="city-name" x="120" y="292">扎西(威信)</text>
+          <circle class="city-dot" cx="232" cy="250" r="3"></circle>
+          <text class="city-name small" x="206" y="238">古蔺</text>
+          <circle class="city-dot" cx="478" cy="715" r="5"></circle>
+          <text class="city-name" x="492" y="721" style="font-weight:700">贵阳</text>
+          <circle class="city-dot" cx="105" cy="700" r="3.5"></circle>
+          <text class="city-name small" x="92" y="726">昆明</text>
+          <circle class="city-dot" cx="305" cy="92" r="3"></circle>
+          <text class="city-name small" x="314" y="88">合江</text>
+          <circle class="city-dot" cx="140" cy="88" r="3"></circle>
+          <text class="city-name small" x="122" y="70">宜宾</text>
+          <circle class="city-dot" cx="252" cy="84" r="3"></circle>
+          <text class="city-name small" x="234" y="106">泸州</text>
+          <circle class="city-dot" cx="172" cy="168" r="3"></circle>
+          <text class="city-name small" x="156" y="152">叙永</text>
+          <circle class="city-dot" cx="300" cy="700" r="3"></circle>
+          <text class="city-name small" x="284" y="686">安顺</text>
+          <circle class="city-dot" cx="530" cy="748" r="3"></circle>
+          <text class="city-name small" x="542" y="754">龙里</text>
+          <circle class="city-dot" cx="95" cy="345" r="3"></circle>
+          <text class="city-name small" x="80" y="368">禄劝</text>
+          <circle class="city-dot" cx="38" cy="150" r="3"></circle>
+          <text class="city-name small" x="14" y="134">会理</text>
+        </g>
+
+        <!-- 渡口 -->
+        <g>
+          <path class="ferry" d="M320,224 L327,231 L320,238 L313,231 Z"></path>
+          <text class="ferry-name" x="288" y="216">土城</text>
+          <path class="ferry" d="M303,166 L309,172 L303,178 L297,172 Z"></path>
+          <text class="ferry-name" x="268" y="160">元厚</text>
+          <path class="ferry" d="M361,338 L368,345 L361,352 L354,345 Z"></path>
+          <text class="ferry-name" x="376" y="340">太平渡·二郎滩</text>
+          <path class="ferry" d="M345,392 L351,398 L345,404 L339,398 Z"></path>
+          <text class="ferry-name" x="358" y="416">九溪口</text>
+          <path class="ferry" d="M350,474 L357,481 L350,488 L343,481 Z"></path>
+          <text class="ferry-name" x="330" y="512">茅台</text>
+          <path class="ferry" d="M60,249 L67,256 L60,263 L53,256 Z"></path>
+          <text class="ferry-name" x="30" y="242">皎平渡</text>
+        </g>
+
+        <!-- 主要战斗 -->
+        <g>
+          <path class="battle" d="M341,202 L343,207 L348,209 L343,211 L341,216 L339,211 L334,209 L339,207 Z"></path>
+          <path class="battle" d="M482,381 L484,386 L489,388 L484,390 L482,395 L480,390 L475,388 L480,386 Z"></path>
+          <path class="battle" d="M446,461 L448,466 L453,468 L448,470 L446,475 L444,470 L439,468 L444,466 Z"></path>
+          <path class="battle" d="M558,445 L560,450 L565,452 L560,454 L558,459 L556,454 L551,452 L556,450 Z"></path>
+        </g>
+
+        <!-- ===== 第〇步：序幕 · 合围 ===== -->
+        <g class="rgroup" data-g="0">
+          <path class="route-red" pathLength="100" marker-end="url(#arrR)"
+            d="M540,465 C515,420 490,375 478,345 C455,300 380,255 322,232"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M305,75 C302,115 306,158 318,195"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M610,545 C575,510 555,490 546,472"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M482,700 C492,620 522,540 538,478"></path>
+          <text class="lbl red" x="396" y="296" font-size="16">红军撤离遵义、北上土城</text>
+          <text class="lbl blue" x="330" y="130" font-size="14">川军沿长江布防</text>
+          <text class="lbl blue" x="540" y="590" font-size="14">中央军·黔军分路堵截</text>
+          <text class="cap" x="350" y="320">拟从泸州—宜宾间北渡长江，会合红四方面军</text>
+          <path class="plan-route" marker-end="url(#arrG)" d="M322,224 C300,182 282,132 262,96"></path>
+          <text class="plan-name" x="142" y="118">原定设想：北渡长江</text>
+          <g class="hot"><circle cx="320" cy="231" r="12"></circle></g>
+        </g>
+
+        <!-- ===== 第一步：一渡赤水 ===== -->
+        <g class="rgroup" data-g="1">
+          <path class="route-red" pathLength="100" marker-end="url(#arrR)"
+            d="M320,230 C285,235 255,240 232,250 C205,265 182,285 168,303"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M210,55 C240,75 262,84 288,89"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M430,80 C400,86 368,89 336,91"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M480,300 C400,282 320,264 244,254"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M420,420 C340,372 258,330 186,310"></path>
+          <text class="lbl red" x="176" y="362" font-size="16">一渡赤水 · 西进扎西</text>
+          <text class="cap" x="176" y="382">1月29日 · 土城、元厚等渡口</text>
+          <text class="lbl blue" x="296" y="200" font-size="14">蒋军封锁长江、云集川南</text>
+          <g class="hot"><circle cx="320" cy="231" r="12"></circle><circle cx="303" cy="172" r="11"></circle></g>
+        </g>
+
+        <!-- ===== 第二步：二渡赤水 ===== -->
+        <g class="rgroup" data-g="2">
+          <path class="route-red" pathLength="100" marker-end="url(#arrR)"
+            d="M168,305 C235,320 300,332 359,343 C410,351 452,349 478,345 C487,365 493,386 498,405 C512,427 528,448 538,462"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M540,400 C450,350 330,306 208,292"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M360,180 C320,198 272,224 240,246"></path>
+          <text class="lbl red" x="252" y="298" font-size="16">二渡赤水 · 回师黔北</text>
+          <text class="cap" x="252" y="318">2月18—21日 · 太平渡、二郎滩</text>
+          <text class="lbl red" x="468" y="505" font-size="14">娄山关—遵义大捷</text>
+          <text class="lbl blue" x="330" y="212" font-size="14">蒋军主力仍扑向川南</text>
+          <g class="hot"><circle cx="361" cy="345" r="12"></circle></g>
+        </g>
+
+        <!-- ===== 第三步：三渡赤水 ===== -->
+        <g class="rgroup" data-g="3">
+          <path class="route-red" pathLength="100" marker-end="url(#arrR)"
+            d="M540,465 C500,472 460,476 428,478 C400,480 372,481 350,480 C312,468 258,330 234,252"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M322,100 C302,150 272,202 240,238"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M566,440 C478,398 352,318 244,256"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M500,678 C432,528 322,344 242,262"></path>
+          <text class="lbl red" x="292" y="452" font-size="16">三渡赤水 · 茅台佯动</text>
+          <text class="cap" x="292" y="472">3月16—17日 · 公开大张旗鼓西渡</text>
+          <text class="lbl blue" x="380" y="380" font-size="14">蒋急调重兵再扑川南</text>
+          <g class="hot"><circle cx="350" cy="481" r="12"></circle></g>
+        </g>
+
+        <!-- ===== 第四步：四渡赤水 ===== -->
+        <g class="rgroup" data-g="4">
+          <path class="route-red" pathLength="100" marker-end="url(#arrR)"
+            d="M234,252 C277,302 322,332 359,343 C432,362 502,424 521,502 C530,546 526,586 520,614 C502,660 486,692 478,710"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M112,694 C220,700 348,706 436,711"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M600,460 C560,480 540,505 528,540"></path>
+          <text class="lbl red" x="286" y="286" font-size="16">四渡赤水 · 秘密折返</text>
+          <text class="cap" x="286" y="306">3月21—22日 · 二郎滩、太平渡、九溪口</text>
+          <text class="lbl red" x="492" y="664" font-size="14">兵临贵阳</text>
+          <text class="lbl blue" x="180" y="742" font-size="14">滇军奉命东援 · 云南空虚</text>
+          <g class="hot"><circle cx="361" cy="345" r="12"></circle><circle cx="345" cy="398" r="11"></circle></g>
+        </g>
+
+        <!-- ===== 第五步：巧渡金沙江 ===== -->
+        <g class="rgroup" data-g="5">
+          <path class="route-red" pathLength="100" marker-end="url(#arrR)"
+            d="M470,712 C360,726 220,716 105,700 C80,600 62,420 60,258"></path>
+          <path class="route-red" pathLength="100" marker-end="url(#arrR)"
+            d="M60,258 C58,232 54,206 48,182"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M610,500 C575,525 548,550 528,578"></path>
+          <path class="route-blue" pathLength="100" marker-end="url(#arrB)"
+            d="M420,770 C390,756 368,748 348,744"></path>
+          <text class="lbl red" x="128" y="206" font-size="16">巧渡金沙江</text>
+          <text class="cap" x="128" y="226">5月3—9日 · 皎平渡 · 跳出合围圈</text>
+          <text class="lbl blue" x="392" y="806" font-size="14">追兵被甩在金沙江以东以南</text>
+          <g class="hot"><circle cx="60" cy="256" r="12"></circle></g>
+        </g>
+
+        <!-- 指北针 -->
+        <g>
+          <circle class="compass" cx="662" cy="800" r="17"></circle>
+          <path d="M662,787 L667,806 L662,802 L657,806 Z" fill="#A62B1F"></path>
+          <text x="657" y="782" font-size="12" fill="#2B2620" font-family="Songti SC,STSong,SimSun,serif">北</text>
+        </g>
+
+        <!-- 图例 -->
+        <g>
+          <rect x="24" y="740" width="216" height="132" fill="rgba(246,238,221,.88)" stroke="rgba(43,38,32,.35)"></rect>
+          <line x1="38" y1="762" x2="78" y2="762" stroke="#A62B1F" stroke-width="4" marker-end="url(#arrR)"></line>
+          <text class="legend" x="88" y="766">红军机动方向</text>
+          <line x1="38" y1="788" x2="78" y2="788" stroke="#2E4057" stroke-width="3" stroke-dasharray="2 7" marker-end="url(#arrB)"></line>
+          <text class="legend" x="88" y="792">国民党军行动方向</text>
+          <line x1="38" y1="814" x2="78" y2="814" stroke="#8A8070" stroke-width="2.6" stroke-dasharray="5 6" marker-end="url(#arrG)"></line>
+          <text class="legend" x="88" y="818">原定计划 · 设想</text>
+          <path class="ferry" d="M54,834 L60,840 L54,846 L48,840 Z"></path>
+          <text class="legend" x="88" y="844">渡河口岸</text>
+          <path class="battle" d="M54,853 L56,858 L61,860 L56,862 L54,867 L52,862 L47,860 L52,858 Z"></path>
+          <text class="legend" x="88" y="865">主要战斗</text>
+        </g>
+      </svg>
+    </div>
+    <div class="map-caption">
+      <span class="mc-title" id="mcTitle">序幕 · 重兵合围</span>
+      <span class="mc-date" id="mcDate">1935年1月</span>
+    </div>
+    <div class="mc-note" id="mcNote">红军拟北渡长江 · 蒋军四面合围</div>
+    <div class="map-note">※ 态势示意图：山脉、省界与江河走向均为示意，非精确测绘。滚动章节，地图随步推演。</div>
+  </div>
+
+  <!-- 右侧：分步章节 -->
+  <div class="chapters">
+    <!-- ===== 第〇章：序幕 ===== -->
+    <section class="chapter" data-step="0" id="step-0">
+      <div class="ch-eyebrow">序幕 · 一九三五年一月</div>
+      <h2>湘江之后，<span class="rh">四十万重兵合围黔北</span></h2>
+      <div class="ch-date">1935.1.15 — 1.19 · 贵州遵义</div>
+      <p class="ch-lede">
+        湘江血战，中央红军由出发时的八万六千人锐减到三万余人。1月15日至17日，遵义会议召开，
+        毛泽东进入军事决策核心。与此同时，蒋介石判明红军将北渡长江，调集四十万兵力，
+        布下"长江以南、赤水河以东"的围歼之局。
+      </p>
+
+      <h3 class="blk">双方兵力<span class="tag">约数</span></h3>
+      <div class="forces">
+        <div class="force-row">
+          <div class="fname">中央红军<small>红一·三·五·九军团</small></div>
+          <div class="bar-track"><div class="bar-fill r" style="--w:8%"></div></div>
+          <div class="fnum">≈3万 <small>湘江战后减员过半</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">国民党军<small>中央军·川·黔·滇·湘军</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:100%"></div></div>
+          <div class="fnum">≈40万 <small>150余个团</small></div>
+        </div>
+      </div>
+      <p class="force-note">兵力对比约 1 : 10 以上，且红军弹药、补给、伤员安置均极度困难。</p>
+
+      <h3 class="blk">关键人物</h3>
+      <div class="people">
+        <div class="person r"><div class="p-name">毛泽东</div><div class="p-role">中共 · 军事决策核心</div><div class="p-desc">遵义会议后进入最高军事指挥层，开始实际主导红军行动。</div></div>
+        <div class="person r"><div class="p-name">周恩来</div><div class="p-role">中共 · 中革军委副主席</div><div class="p-desc">党内委托的军事上下最后决心的负责者，坚定支持毛泽东的机动方针。</div></div>
+        <div class="person r"><div class="p-name">朱德</div><div class="p-role">红军总司令</div><div class="p-desc">统筹全军行动，常亲临一线掌握战场实情。</div></div>
+        <div class="person b"><div class="p-name">蒋介石</div><div class="p-role">国民政府军事委员会委员长</div><div class="p-desc">亲自部署"追剿"，先后飞抵重庆、贵阳督战。</div></div>
+        <div class="person b"><div class="p-name">薛岳</div><div class="p-role">中央军 · 追剿军前敌总指挥</div><div class="p-desc">率周浑元、吴奇伟两纵队共8个师，是尾追红军的主力。</div></div>
+        <div class="person b"><div class="p-name">王家烈</div><div class="p-role">黔军 · 贵州省主席</div><div class="p-desc">第25军军长，黔北守备主力，战斗力薄弱、内部派系涣散。</div></div>
+      </div>
+
+      <h3 class="blk">地理态势</h3>
+      <div class="geo"><ul>
+        <li><b>长江</b>横亘北方，是红军北上会合红四方面军的必经之路，也是蒋介石封锁的重点。</li>
+        <li><b>赤水河</b>自黔北高原向北注入长江，穿行川黔滇三省边界，河谷深切、渡口有限。</li>
+        <li><b>黔北</b>（遵义、桐梓一带）山岭重叠，大兵团展开困难，利于红军小股机动隐蔽。</li>
+        <li>蒋军部署：<b>川军</b>封锁长江沿线，<b>中央军</b>自东、南压来，<b>黔军</b>守黔北，<b>滇军</b>扼西南——一个四面收拢的口袋。</li>
+        <li><b>赤水河</b>全长四百余公里，深切于云贵高原北缘，河谷狭窄、渡口有限，是控制南北往来的天然链条。</li>
+        <li>黔北距长江渡口（泸州、宜宾一带）仅数十至百余公里——"过江"看似一步之遥，实则正对蒋军设防最密的方向。</li>
+      </ul></div>
+
+      <h3 class="blk">决策解析</h3>
+      <div class="decision">
+        <div class="mind red">
+          <h4>毛泽东的意图</h4>
+          <div class="who">中共方面 · 避实击虚，相机北渡</div>
+          <ul>
+            <li>原定计划：由黔北北上，从泸州—宜宾之间渡过长江，进入四川与红四方面军会合。</li>
+            <li>兵力十倍之差，绝不能打阵地战、消耗战——保存有生力量是第一原则。</li>
+            <li>利用黔军薄弱、各路军阀与中央军互不统属的矛盾，在缝隙中求机动。</li>
+          </ul>
+        </div>
+        <div class="mind blue">
+          <h4>蒋介石的判断</h4>
+          <div class="who">国民党方面 · 围歼于长江以南</div>
+          <ul>
+            <li>断定红军只剩"北渡长江"一条路，把重兵与碉堡封锁线压在长江南岸。</li>
+            <li>命令川军死守沿江渡口，中央军、黔军从东南两面压缩，欲行"聚歼"。</li>
+            <li>低估了红军指挥层改组后的机动能力，仍以"残兵败逃"视之。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="verdict"><b>态势要点：</b>双方都死死盯着"长江"——蒋介石据此设局，毛泽东却从此获得了"声东击西"的全部空间。</div>
+    </section>
+
+    <!-- ===== 第一章：一渡赤水 ===== -->
+    <section class="chapter" data-step="1" id="step-1">
+      <div class="ch-eyebrow">第一渡 · 一九三五年一月二十九日</div>
+      <h2>一渡赤水 · <span class="rh">土城失利，果断西进</span></h2>
+      <div class="ch-date">1935.1.28 土城战斗 → 1.29 西渡赤水 · 土城、元厚等渡口</div>
+      <p class="ch-lede">
+        红军北上途经土城，情报判断尾追的川军郭勋祺部只有4个团、约六千人，决定将其歼灭、打开北渡长江的通道。
+        1月28日青杠坡一战打响，才发现当面之敌是6个团、一万余人，且后续援军源源而至。
+        毛泽东当机立断：撤出战斗，西渡赤水。
+      </p>
+
+      <h3 class="blk">双方兵力<span class="tag">土城前线与全局</span></h3>
+      <div class="forces">
+        <div class="force-row">
+          <div class="fname">红军一线<small>红一·三·五军团主力</small></div>
+          <div class="bar-track"><div class="bar-fill r" style="--w:5%"></div></div>
+          <div class="fnum">≈2万 <small>投入土城方向</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">川军当面<small>郭勋祺·潘佐等部</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:3%"></div></div>
+          <div class="fnum">≈1万余 <small>增援不断抵达</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">蒋军全局<small>整个合围圈</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:100%"></div></div>
+          <div class="fnum">≈40万 <small>正四面压缩</small></div>
+        </div>
+      </div>
+      <p class="force-note">前线兵力近乎对等、无法速胜；而全局之敌十倍于己——恋战必被合围，这是毛泽东决心撤出的根本原因。</p>
+
+      <h3 class="blk">关键人物</h3>
+      <div class="people">
+        <div class="person r"><div class="p-name">毛泽东</div><div class="p-role">中共 · 军事决策核心</div><div class="p-desc">发现情报失误后不抱侥幸，力主立即撤出战斗、改变计划。</div></div>
+        <div class="person r"><div class="p-name">朱德</div><div class="p-role">红军总司令</div><div class="p-desc">亲赴土城前线指挥所掌握战况，组织部队交替掩护撤退。</div></div>
+        <div class="person r"><div class="p-name">刘伯承</div><div class="p-role">红军总参谋长</div><div class="p-desc">具体部署渡河秩序，一夜之间在赤水河上架起浮桥。</div></div>
+        <div class="person b"><div class="p-name">郭勋祺</div><div class="p-role">川军 · 模范师师长</div><div class="p-desc">土城当面之敌的实际指挥官，战斗力远超红军预估。</div></div>
+        <div class="person b"><div class="p-name">刘湘</div><div class="p-role">川军 · 四川"剿匪"总司令</div><div class="p-desc">既防红军入川，又防中央军借机入川，态度微妙。</div></div>
+        <div class="person b"><div class="p-name">蒋介石</div><div class="p-role">委员长 · 重庆行营</div><div class="p-desc">闻讯更加确信红军将北渡长江，严令封锁沿江各渡口。</div></div>
+      </div>
+
+      <h3 class="blk">地理态势</h3>
+      <div class="geo"><ul>
+        <li><b>土城</b>位于赤水河中游东岸，是黔北入川南的咽喉；青杠坡为镇北制高点。</li>
+        <li>红军在<b>土城、元厚</b>等渡口架设浮桥西渡，进入川南古蔺、叙永方向。</li>
+        <li>川南地形破碎、补给困难，且北有长江天堑、川军重兵——并非久留之地。</li>
+        <li>红军随后向川滇边的<b>扎西（今威信）</b>集结整编，待机而动。</li>
+        <li>土城北距长江仅约六十公里，川军已在沿江布防——继续北进等于撞向预设阵地；西渡之后，红军反而获得了回旋余地。</li>
+      </ul></div>
+
+      <h3 class="blk">决策解析</h3>
+      <div class="decision">
+        <div class="mind red">
+          <h4>毛泽东的意图</h4>
+          <div class="who">中共方面 · 打得赢就打，打不赢就走</div>
+          <ul>
+            <li>战役目的本是歼灭川军、打开北渡通道；发现敌情判断失误，立即放弃原定目标。</li>
+            <li>不与优势之敌拼消耗——西渡赤水是主动脱离接触，而非战败溃退。</li>
+            <li>放弃"马上北渡长江"的设想，先甩掉追兵、再寻战机，把主动权放在第一位。</li>
+          </ul>
+        </div>
+        <div class="mind blue">
+          <h4>蒋介石的判断</h4>
+          <div class="who">国民党方面 · 误判为"受挫西窜"</div>
+          <ul>
+            <li>把土城之战视为红军"北渡受挫"，更加确信其最终目标仍是长江。</li>
+            <li>严令川军封锁长江各渡口，中央军、黔军、滇军向川南方向压缩合围。</li>
+            <li>各路重兵随之西调——黔北方向的兵力被悄然抽空。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="verdict"><b>态势要点：</b>一渡是"被动中的主动"——放弃了一个错误的目标，换来了宝贵的机动自由。蒋军重兵西调，已为二渡埋下伏笔。</div>
+    </section>
+
+    <!-- ===== 第二章：二渡赤水 ===== -->
+    <section class="chapter" data-step="2" id="step-2">
+      <div class="ch-eyebrow">第二渡 · 一九三五年二月十八日至二十一日</div>
+      <h2>二渡赤水 · <span class="rh">回马一枪，再克遵义</span></h2>
+      <div class="ch-date">1935.2.18 — 2.21 东渡赤水 → 2.25 — 2.28 娄山关、遵义战役</div>
+      <p class="ch-lede">
+        蒋介石断定红军困于川南、必将北渡长江，各路大军正向古蔺、叙永一线合拢。
+        毛泽东却看准黔北空虚，率红军突然折返，在太平渡、二郎滩二渡赤水，直扑黔北。
+        一周内连克桐梓、娄山关，再占遵义，取得长征以来最大胜利。
+      </p>
+
+      <h3 class="blk">双方兵力<span class="tag">黔北当面</span></h3>
+      <div class="forces">
+        <div class="force-row">
+          <div class="fname">红军<small>回师黔北全部主力</small></div>
+          <div class="bar-track"><div class="bar-fill r" style="--w:8%"></div></div>
+          <div class="fnum">≈3万 <small>集中使用</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">黔北守军<small>黔军王家烈部为主</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:5%"></div></div>
+          <div class="fnum">≈2万 <small>分散守点·战力弱</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">蒋军全局<small>主力远在川南</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:100%"></div></div>
+          <div class="fnum">≈40万 <small>回援不及</small></div>
+        </div>
+      </div>
+      <p class="force-note">全局仍是 1 : 10，但红军在黔北局部形成以多打少——这正是"调动敌人"的价值：把战略上的劣势，变成战役上的优势。</p>
+
+      <h3 class="blk">关键人物</h3>
+      <div class="people">
+        <div class="person r"><div class="p-name">毛泽东</div><div class="p-role">中共 · 军事决策核心</div><div class="p-desc">力排"继续西进"之议，果断回师——出敌不意是此战的全部关键。</div></div>
+        <div class="person r"><div class="p-name">彭德怀</div><div class="p-role">红三军团军团长</div><div class="p-desc">率部主攻娄山关、再克遵义，是黔北战场的前线主将。</div></div>
+        <div class="person r"><div class="p-name">林彪</div><div class="p-role">红一军团军团长</div><div class="p-desc">率部侧翼迂回，参与追击吴奇伟援军。</div></div>
+        <div class="person b"><div class="p-name">王家烈</div><div class="p-role">黔军 · 贵州省主席</div><div class="p-desc">连丢桐梓、娄山关、遵义，黔军主力被打垮，从此一蹶不振。</div></div>
+        <div class="person b"><div class="p-name">吴奇伟</div><div class="p-role">中央军 · 纵队司令</div><div class="p-desc">率2个师北援遵义，被红军迎头痛击，溃退乌江北岸。</div></div>
+        <div class="person b"><div class="p-name">蒋介石</div><div class="p-role">委员长</div><div class="p-desc">3月初飞抵重庆督战，哀叹此败为"国军追击以来之奇耻大辱"。</div></div>
+      </div>
+
+      <h3 class="blk">地理态势</h3>
+      <div class="geo"><ul>
+        <li><b>太平渡、二郎滩</b>位于赤水河中游，红军由此东渡，重入黔北。</li>
+        <li><b>娄山关</b>是大娄山主峰的隘口，川黔公路由此通过，号称黔北第一险要——"一夫当关，万夫莫开"。</li>
+        <li>娄山关一失，<b>遵义</b>即无险可守；红军乘胜追击，把吴奇伟援军一直压到乌江边。</li>
+        <li>娄山关海拔一千四百余米，大娄山横亘于桐梓、遵义之间，川黔公路盘山而过——攻下它，就扼住了黔北的门闩。</li>
+      </ul></div>
+
+      <h3 class="blk">决策解析</h3>
+      <div class="decision">
+        <div class="mind red">
+          <h4>毛泽东的意图</h4>
+          <div class="who">中共方面 · 你打你的，我打我的</div>
+          <ul>
+            <li>敌主力被调到川南，黔北只剩最弱的黔军——回师正是打其最虚弱之处。</li>
+            <li>红军急需一场胜仗：补充兵员弹药、安置伤员，更急需重振湘江战败后的士气。</li>
+            <li>在川黔滇边境大范围机动，让敌人永远猜不到下一步的方向。</li>
+          </ul>
+        </div>
+        <div class="mind blue">
+          <h4>蒋介石的判断</h4>
+          <div class="who">国民党方面 · 思维定式的代价</div>
+          <ul>
+            <li>坚信红军必求北渡长江，把重兵全部压向川南与长江沿线，黔北几乎不设防。</li>
+            <li>没想到红军敢于"走回头路"——情报与判断完全跟不上红军的机动速度。</li>
+            <li>败后改采堡垒主义：修筑碉堡封锁线，步步为营，试图困死红军于狭小区域。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="verdict"><b>态势要点：</b>娄山关—遵义战役歼敌、击溃2个师又8个团，俘敌约三千人。毛泽东写下《忆秦娥·娄山关》："雄关漫道真如铁，而今迈步从头越。"</div>
+    </section>
+
+    <!-- ===== 第三章：三渡赤水 ===== -->
+    <section class="chapter" data-step="3" id="step-3">
+      <div class="ch-eyebrow">第三渡 · 一九三五年三月十六日至十七日</div>
+      <h2>三渡赤水 · <span class="rh">茅台佯动，演给对手看</span></h2>
+      <div class="ch-date">1935.3.15 鲁班场战斗 → 3.16 — 3.17 茅台渡口公开西渡</div>
+      <p class="ch-lede">
+        遵义大捷后，蒋介石以碉堡封锁线步步压缩。3月15日，红军强攻周浑元纵队据守的鲁班场，未能攻克。
+        毛泽东再次果断撤出，随即下令全军在茅台镇大张旗鼓地三渡赤水——这一次，渡河本身就是一场"佯动表演"，
+        目的就是让蒋介石相信：红军又要去川南北渡长江了。
+      </p>
+
+      <h3 class="blk">双方兵力<span class="tag">鲁班场当面与全局</span></h3>
+      <div class="forces">
+        <div class="force-row">
+          <div class="fname">红军<small>全军主力</small></div>
+          <div class="bar-track"><div class="bar-fill r" style="--w:8%"></div></div>
+          <div class="fnum">≈3万 <small>攻坚乏术</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">周浑元纵队<small>中央军3个师</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:8%"></div></div>
+          <div class="fnum">≈3万 <small>依托碉堡固守</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">蒋军全局<small>碉堡封锁步步压缩</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:100%"></div></div>
+          <div class="fnum">≈40万 <small>逐渐收拢</small></div>
+        </div>
+      </div>
+      <p class="force-note">当面之敌兵力相当却凭坚固守，红军缺乏重武器、不宜攻坚——硬拼正中蒋介石下怀。</p>
+
+      <h3 class="blk">关键人物</h3>
+      <div class="people">
+        <div class="person r"><div class="p-name">毛泽东</div><div class="p-role">中共 · 新"三人团"成员</div><div class="p-desc">3月中旬与周恩来、王稼祥组成三人军事小组，全权指挥——将计就计设下疑兵。</div></div>
+        <div class="person r"><div class="p-name">周恩来</div><div class="p-role">三人军事小组</div><div class="p-desc">参与决断，组织全军公开渡河的全部细节。</div></div>
+        <div class="person r"><div class="p-name">王稼祥</div><div class="p-role">三人军事小组</div><div class="p-desc">政治局委员，支持毛泽东的机动歼敌方针。</div></div>
+        <div class="person b"><div class="p-name">周浑元</div><div class="p-role">中央军 · 纵队司令</div><div class="p-desc">率3个师在鲁班场凭碉堡死守，顶住了红军攻势。</div></div>
+        <div class="person b"><div class="p-name">蒋介石</div><div class="p-role">委员长 · 坐镇贵阳</div><div class="p-desc">3月下旬飞抵贵阳亲自指挥，自以为"围歼之机已到"。</div></div>
+        <div class="person b"><div class="p-name">薛岳</div><div class="p-role">追剿军前敌总指挥</div><div class="p-desc">指挥各部向赤水河以西、川南方向压缩堵截。</div></div>
+      </div>
+
+      <h3 class="blk">地理态势</h3>
+      <div class="geo"><ul>
+        <li><b>茅台镇</b>位于赤水河东岸（今贵州茅台镇），河面较宽、渡场条件好，且处在川黔交界，渡河即入川南。</li>
+        <li>红军渡河时<b>故意大白天行动</b>，摆出进军古蔺、叙永、再图北渡长江的架势。</li>
+        <li>渡河后红军并未远走，而是在川黔边的山林中<b>隐蔽集结</b>，待机折返——河两岸的几十公里，正是全部戏法的舞台。</li>
+        <li>茅台渡口水势相对平缓、渡场开阔，是赤水河中游少有的良好渡口（即今日茅台酒产地）；在此"公开渡河"，蒋军侦察一览无余。</li>
+      </ul></div>
+
+      <h3 class="blk">决策解析</h3>
+      <div class="decision">
+        <div class="mind red">
+          <h4>毛泽东的意图</h4>
+          <div class="who">中共方面 · 示形于西，谋定后动</div>
+          <ul>
+            <li>鲁班场打不动，绝不恋战——攻坚消耗正是蒋介石最希望看到的局面。</li>
+            <li>既然蒋介石认定红军"非过长江不可"，就把这出戏演足：公开渡河、红旗招展，让侦察机尽收眼底。</li>
+            <li>真实目的：把蒋军主力再次引向川南，为秘密折返黔北、南出乌江创造条件。</li>
+          </ul>
+        </div>
+        <div class="mind blue">
+          <h4>蒋介石的判断</h4>
+          <div class="who">国民党方面 · 再次按老剧本读戏</div>
+          <ul>
+            <li>判红军鲁班场"攻势受挫、被迫西窜"，北渡长江之心不死。</li>
+            <li>急令川军扼守古蔺、叙永，中央军、滇军向川南合围，要在长江南岸"毕其功于一役"。</li>
+            <li>各路大军西调，黔北与乌江一线再度空虚——距二渡回师不过一个月，同样的错误重犯一次。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="verdict"><b>态势要点：</b>三渡是整场战役中"表演性"最强的一次机动——渡河不是目的，调动敌人才是。蒋介石咬钩了。</div>
+    </section>
+
+    <!-- ===== 第四章：四渡赤水 ===== -->
+    <section class="chapter" data-step="4" id="step-4">
+      <div class="ch-eyebrow">第四渡 · 一九三五年三月二十一日至二十二日</div>
+      <h2>四渡赤水 · <span class="rh">秘密折返，兵临贵阳</span></h2>
+      <div class="ch-date">1935.3.21 — 3.22 东渡赤水 → 3月底南渡乌江、直逼贵阳</div>
+      <p class="ch-lede">
+        蒋军主力蜂拥西进之际，红军突然掉头，在二郎滩、太平渡、九溪口秘密而迅速地四渡赤水，
+        与西进的敌军擦肩而过。随后红军主力南下，突破乌江，前锋直指贵阳——
+        而蒋介石，此刻正在贵阳城内。
+      </p>
+
+      <h3 class="blk">双方兵力<span class="tag">贵阳当面</span></h3>
+      <div class="forces">
+        <div class="force-row">
+          <div class="fname">红军<small>主力直逼贵阳</small></div>
+          <div class="bar-track"><div class="bar-fill r" style="--w:8%"></div></div>
+          <div class="fnum">≈3万 <small>声威正盛</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">贵阳守军<small>蒋介石身边卫戍</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:2.5%"></div></div>
+          <div class="fnum">不足1万 <small>仅约4个团</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">蒋军全局<small>主力被调在川南</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:100%"></div></div>
+          <div class="fnum">≈40万 <small>远水难救</small></div>
+        </div>
+      </div>
+      <p class="force-note">红军并不真要打贵阳——但只要兵临城下，蒋介石就必调最近的滇军来救。这一步"将军"，抽掉的是云南的守备。</p>
+
+      <h3 class="blk">关键人物</h3>
+      <div class="people">
+        <div class="person r"><div class="p-name">毛泽东</div><div class="p-role">三人军事小组</div><div class="p-desc">明言"调出滇军就是胜利"——兵临贵阳是虚，西进云南是实。</div></div>
+        <div class="person r"><div class="p-name">朱德</div><div class="p-role">红军总司令</div><div class="p-desc">与刘伯承组织全军隐蔽折返、迅速南渡乌江，行动干净利落。</div></div>
+        <div class="person r"><div class="p-name">刘伯承</div><div class="p-role">红军总参谋长</div><div class="p-desc">指挥先遣部队控制乌江渡口，保障主力安全南进。</div></div>
+        <div class="person b"><div class="p-name">蒋介石</div><div class="p-role">委员长 · 困坐贵阳</div><div class="p-desc">守军空虚、大惊失色，一面死守机场一面连电滇军火速来援。</div></div>
+        <div class="person b"><div class="p-name">龙云</div><div class="p-role">滇军 · 云南省主席</div><div class="p-desc">既怕红军入滇，又不敢违蒋令，最终仍把孙渡纵队派往贵州。</div></div>
+        <div class="person b"><div class="p-name">孙渡</div><div class="p-role">滇军 · 纵队司令</div><div class="p-desc">率滇军主力日夜兼程东援贵阳——云南大门随之洞开。</div></div>
+      </div>
+
+      <h3 class="blk">地理态势</h3>
+      <div class="geo"><ul>
+        <li>红军从<b>二郎滩、太平渡、九溪口</b>东渡后急速南下，在<b>江口、大塘</b>等渡口南渡乌江，跳出碉堡封锁圈。</li>
+        <li><b>贵阳</b>是贵州首府、蒋介石行辕所在；红军前锋进至贵阳以东的<b>龙里、贵定</b>一带，最近处距城仅几十里。</li>
+        <li>滇军东调后，<b>云南境内兵力空虚</b>，金沙江沿线守备薄弱——红军真正的通道打开了。</li>
+        <li><b>乌江</b>江面不宽却水急崖陡、渡口有限，自古为黔中屏障；红军控制渡口后迅速全线南渡，翻出碉堡封锁圈。</li>
+      </ul></div>
+
+      <h3 class="blk">决策解析</h3>
+      <div class="decision">
+        <div class="mind red">
+          <h4>毛泽东的意图</h4>
+          <div class="who">中共方面 · 攻其所必救</div>
+          <ul>
+            <li>折返东渡必须"秘密、迅速、出敌不意"——与西进的敌军反向而行，差之毫厘即被缠住。</li>
+            <li>兵临贵阳是"将军"：蒋介石人在城中、守军空虚，必然就近调兵——最近的就是滇军。</li>
+            <li>滇军一动，云南即虚；云南一虚，西渡金沙江、彻底跳出合围的通道便告打通。</li>
+          </ul>
+        </div>
+        <div class="mind blue">
+          <h4>蒋介石的判断</h4>
+          <div class="who">国民党方面 · 又一次被牵着走</div>
+          <ul>
+            <li>先以为红军在川南，忽闻兵临贵阳，猝不及防，急电滇军孙渡部星夜驰援。</li>
+            <li>令湘军布防湘黔边、中央军兼程回救，判断红军或将东进会合红二、六军团。</li>
+            <li>全部注意力被吸引到贵阳—湘黔边方向，恰恰放空了红军真正的去向：云南。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="verdict"><b>态势要点：</b>"调出滇军就是胜利"——四渡赤水的全部谋略在此落子：不是消灭了多少敌人，而是让敌人替自己打开了大门。</div>
+    </section>
+
+    <!-- ===== 第五章：尾声 ===== -->
+    <section class="chapter" data-step="5" id="step-5">
+      <div class="ch-eyebrow">尾声 · 一九三五年五月三日至九日</div>
+      <h2>巧渡金沙江 · <span class="rh">跳出四十万合围圈</span></h2>
+      <div class="ch-date">1935.4 西进云南、威逼昆明 → 5.3 — 5.9 皎平渡渡江</div>
+      <p class="ch-lede">
+        滇军东调，红军乘虚西进，前锋直逼昆明。龙云急忙调兵回防省城，金沙江沿线更加空虚。
+        红军先遣队昼夜兼程奇袭皎平渡，夺得渡口。全军靠几条小船昼夜摆渡，历时七天七夜全部过江——
+        待追兵赶到江边，红军早已远去。
+      </p>
+
+      <h3 class="blk">双方兵力<span class="tag">渡江时刻</span></h3>
+      <div class="forces">
+        <div class="force-row">
+          <div class="fname">红军<small>渡江时全军</small></div>
+          <div class="bar-track"><div class="bar-fill r" style="--w:6%"></div></div>
+          <div class="fnum">≈2万余 <small>历经转战减员</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">渡口守敌<small>川军江防部队</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:0.5%"></div></div>
+          <div class="fnum">少量 <small>被先遣队速决</small></div>
+        </div>
+        <div class="force-row">
+          <div class="fname">追剿军主力<small>被甩在身后</small></div>
+          <div class="bar-track"><div class="bar-fill b" style="--w:100%"></div></div>
+          <div class="fnum">≈40万 <small>距渡口数日路程</small></div>
+        </div>
+      </div>
+      <p class="force-note">皎平渡仅有几条木船，昼夜抢渡七天七夜；红军主力全部过江后从容北进，追兵到达时只能望江兴叹。</p>
+
+      <h3 class="blk">关键人物</h3>
+      <div class="people">
+        <div class="person r"><div class="p-name">毛泽东</div><div class="p-role">三人军事小组</div><div class="p-desc">总揽全局，把"北渡长江会合红四方面军"的原定目标以另一种方式实现。</div></div>
+        <div class="person r"><div class="p-name">刘伯承</div><div class="p-role">红军总参谋长</div><div class="p-desc">指挥干部团先遣队急行一百六十里奇袭皎平渡，为全军夺得生门。</div></div>
+        <div class="person r"><div class="p-name">周恩来</div><div class="p-role">三人军事小组</div><div class="p-desc">在渡江指挥部现场组织七天七夜的抢渡秩序。</div></div>
+        <div class="person b"><div class="p-name">蒋介石</div><div class="p-role">委员长</div><div class="p-desc">待判明红军真实去向，为时已晚，四十万大军的合围计划彻底落空。</div></div>
+        <div class="person b"><div class="p-name">龙云</div><div class="p-role">滇军 · 云南省主席</div><div class="p-desc">急调各部回守昆明，眼睁睁看着红军从滇北渡江而去。</div></div>
+        <div class="person b"><div class="p-name">薛岳</div><div class="p-role">追剿军前敌总指挥</div><div class="p-desc">率中央军长途尾追，始终被甩在红军身后数日路程。</div></div>
+      </div>
+
+      <h3 class="blk">地理态势</h3>
+      <div class="geo"><ul>
+        <li><b>金沙江</b>为长江上游，穿行于川滇边界的深山峡谷，水流湍急，是天险中的天险。</li>
+        <li><b>皎平渡</b>位于滇北禄劝与川南会理之间，渡口的川军守备薄弱，被红军先遣队一举控制。</li>
+        <li>过江之后，<b>大渡河以北、雪山草地之前</b>，红军终于摆脱了重兵集团的直接威胁，赢得宝贵的休整与北上通道。</li>
+        <li>皎平渡江面宽百余米、激流汹涌；先遣队一昼夜急行一百六十里奇袭渡口——这一手快慢，决定了全军能否在追兵合拢前过江。</li>
+      </ul></div>
+
+      <h3 class="blk">决策解析</h3>
+      <div class="decision">
+        <div class="mind red">
+          <h4>毛泽东的意图</h4>
+          <div class="who">中共方面 · 全部佯动的终点</div>
+          <ul>
+            <li>从一渡到四渡，每一次"示形"都是为这一步服务：渡金沙江、跳出合围。</li>
+            <li>威逼昆明是最后一道佯动——逼龙云收兵守城，进一步放空金沙江防线。</li>
+            <li>靠机动赢得的时间，比靠阵地赢得的空间更宝贵：七天七夜，全军化险为夷。</li>
+          </ul>
+        </div>
+        <div class="mind blue">
+          <h4>蒋介石的判断</h4>
+          <div class="who">国民党方面 · 始终慢一拍</div>
+          <ul>
+            <li>先判红军北渡长江，再判其困守川南，又判其东进湘黔——每一次判断都建立在红军制造的假象上。</li>
+            <li>四十万大军被三万人牵着鼻子往返奔波，各部疲惫、矛盾丛生、号令不一。</li>
+            <li>红军过江后，"聚歼于长江以南"的整套战略部署宣告破产。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="verdict"><b>态势要点：</b>四渡赤水战役至此收官。红军由战略被动转为战略主动，长征的转折点就此完成。</div>
+    </section>
+  </div>
+</main>
+
+<!-- ================= 总结区 ================= -->
+<section class="summary">
+  <!-- 地理棋盘 -->
+  <div class="sum-block" data-sum>
+    <h2>地理棋盘 · <span class="rh">两江夹一河</span></h2>
+    <p class="sum-sub">四渡赤水之所以可能，首先因为这里是川黔滇三省交界的"三不管"山区——看懂这块棋盘，就看懂了全部机动。</p>
+    <div class="geoboard">
+      <div class="geo-cell" style="border-top:3px solid #5B7B8C">
+        <h4>长江 · 北面的封锁线</h4>
+        <p>蒋介石判红军必北渡长江会合红四方面军，重兵与碉堡沿江设防。红军四次"示弱于北"，利用的正是这一思维定式。</p>
+      </div>
+      <div class="geo-cell" style="border-top:3px solid #41606F">
+        <h4>赤水河 · 中间的走廊</h4>
+        <p>全长四百余公里，蜿蜒于三省边界，渡口多而分散。红军在土城—茅台约八十公里的河段上来回四次，蒋军始终摸不清哪一次是实、哪一次是虚。</p>
+      </div>
+      <div class="geo-cell" style="border-top:3px solid #5B7B8C">
+        <h4>乌江 · 南面的天险</h4>
+        <p>水急崖陡、渡口有限，本是红军南下的障碍。四渡之后红军抢先控制渡口南渡乌江，天险反而成了挡在追兵面前的墙。</p>
+      </div>
+      <div class="geo-cell" style="border-top:3px solid #6B5B3E">
+        <h4>大娄山 · 乌蒙山</h4>
+        <p>山岭重叠、道路稀少，大兵团展开困难、补给更难。红军轻装疾行，蒋军重装迟钝——地形把双方的兵力差距进一步放大。</p>
+      </div>
+      <div class="geo-cell" style="border-top:3px solid #A8762A">
+        <h4>三省交界 · 军阀的缝隙</h4>
+        <p>川军防红军入川，滇军要保云南，黔军只想守地盘，中央军还想借机收编地方实力派——一张各怀心思的包围网，处处是可以穿插的缝隙。</p>
+      </div>
+      <div class="geo-cell" style="border-top:3px solid #A62B1F">
+        <h4>皎平渡 · 北面的生门</h4>
+        <p>金沙江守备最弱的渡口。威逼昆明调走滇军之后，红军从这里渡江北去，把四十万追兵甩在了大江的东南一侧。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 总兵力对比 -->
+  <div class="sum-block" data-sum>
+    <h2>兵力全景 · <span class="rh">三万对四十万</span></h2>
+    <p class="sum-sub">四渡赤水全程，双方投入的总兵力始终悬殊。红军赢在不在兵力，而在对兵力的"使用方式"。</p>
+    <div class="bigbars">
+      <div class="bigbar">
+        <div class="bb-head"><span>中央红军</span><b>≈3万 <small>湘江战役后</small></b></div>
+        <div class="bb-track"><div class="bb-fill r" style="--w:8%"></div></div>
+      </div>
+      <div class="bigbar">
+        <div class="bb-head"><span>国民党军（合计）</span><b>≈40万 <small>150余个团</small></b></div>
+        <div class="bb-track"><div class="bb-fill b" style="--w:100%"></div></div>
+      </div>
+    </div>
+    <p class="force-note" style="margin-top:1rem">
+      蒋军构成：中央军薛岳部（周浑元、吴奇伟两纵队共8个师）为追剿主力；川军刘湘部封锁长江、防红军入川；
+      黔军王家烈部守黔北；滇军龙云部（孙渡纵队）扼守滇黔边；湘军何键部防红军东进湘黔边。
+      派系林立、各有盘算，正是毛泽东穿插用兵的缝隙所在。
+    </p>
+  </div>
+
+  <!-- 指挥体系 -->
+  <div class="sum-block" data-sum>
+    <h2>双方指挥体系</h2>
+    <p class="sum-sub">一边是高度集中、当机立断的三人小组；一边是派系林立、遥控指挥的庞大行营。</p>
+    <div class="org">
+      <div class="org-col red">
+        <h4>中国共产党 · 中央红军</h4>
+        <ul>
+          <li><b>三人军事小组</b>：毛泽东 · 周恩来 · 王稼祥<span>1935年3月中旬成立，全权指挥军事，决断极快</span></li>
+          <li><b>朱德</b><span>红军总司令，统筹全军、常临一线</span></li>
+          <li><b>刘伯承</b><span>总参谋长，渡口与行军部署的实际组织者</span></li>
+          <li><b>红一军团</b>：林彪 / 聂荣臻<span>主力兵团，机动与攻坚兼备</span></li>
+          <li><b>红三军团</b>：彭德怀 / 杨尚昆<span>娄山关、遵义战役的前线主力</span></li>
+          <li><b>红五 · 红九军团</b>：董振堂 / 罗炳辉<span>后卫掩护与侧翼牵制，屡当疑兵重任</span></li>
+        </ul>
+      </div>
+      <div class="org-col blue">
+        <h4>国民政府军事委员会 · 追剿军</h4>
+        <ul>
+          <li><b>蒋介石</b><span>委员长，先后设行营于重庆、贵阳，遥控全局</span></li>
+          <li><b>薛岳</b><span>中央军前敌总指挥，辖周浑元、吴奇伟两纵队共8个师</span></li>
+          <li><b>刘湘</b><span>川军总司令，既防红军、又防中央军入川</span></li>
+          <li><b>王家烈</b><span>黔军第25军军长，遵义战役后势衰下野</span></li>
+          <li><b>龙云</b><span>滇军、云南省主席，首要目标是保云南地盘</span></li>
+          <li><b>何键</b><span>湘军，布防湘黔边，防红军东进会合红二、六军团</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 时间轴 -->
+  <div class="sum-block" data-sum>
+    <h2>战役时间轴 · <span class="rh">一九三五年一月至五月</span></h2>
+    <p class="sum-sub">四个月间，红军四次渡过赤水河，再南渡乌江、西渡金沙江，整条线索一目了然。</p>
+    <div class="timeline">
+      <div class="tl-item"><b>1.15–17</b>遵义会议，毛泽东进入军事决策核心</div>
+      <div class="tl-item"><b>1.19</b>红军撤离遵义，北上拟渡长江</div>
+      <div class="tl-item"><b>1.28</b>土城战斗，情报失误、主动撤出</div>
+      <div class="tl-item hl"><b>1.29</b>一渡赤水，西进扎西</div>
+      <div class="tl-item"><b>2.9</b>扎西整编，待机而动</div>
+      <div class="tl-item hl"><b>2.18–21</b>二渡赤水，回师黔北</div>
+      <div class="tl-item"><b>2.25–28</b>克娄山关、再占遵义，长征最大胜仗</div>
+      <div class="tl-item"><b>3.15</b>鲁班场攻坚未克，再弃阵地战</div>
+      <div class="tl-item hl"><b>3.16–17</b>三渡赤水，茅台公开佯动</div>
+      <div class="tl-item hl"><b>3.21–22</b>四渡赤水，秘密折返南下</div>
+      <div class="tl-item"><b>3月底</b>南渡乌江，兵临贵阳逼滇军东调</div>
+      <div class="tl-item"><b>4月</b>西进云南，威逼昆明</div>
+      <div class="tl-item hl"><b>5.3–9</b>巧渡金沙江，跳出合围圈</div>
+    </div>
+  </div>
+
+  <!-- 战果 -->
+  <div class="sum-block" data-sum>
+    <h2>战果与代价</h2>
+    <p class="sum-sub">数字说明一件事：这场战役的胜利，首先是"判断力"的胜利。</p>
+    <div class="results">
+      <div class="result-card"><b>2<small>个师又</small>8<small>个团</small></b><span>娄山关—遵义战役被歼、击溃之敌</span></div>
+      <div class="result-card"><b>≈3000<small>人</small></b><span>遵义战役俘敌，并缴获大批枪支弹药</span></div>
+      <div class="result-card"><b>4<small>次</small></b><span>来回渡河，把40万追兵调动得往返扑空</span></div>
+      <div class="result-card"><b>7<small>昼夜</small></b><span>皎平渡几条小船，全军渡过金沙江</span></div>
+    </div>
+  </div>
+
+  <blockquote class="quote">
+    “四渡赤水，<span class="q-red">是我平生得意之笔</span>。”
+    <cite>—— 1960年5月，毛泽东会见英国蒙哥马利元帅时语</cite>
+  </blockquote>
+</section>
+
+<footer>
+  <p>
+    数据口径说明：文中兵力均为通行约数——中央红军湘江战役后约3万人、国民党军约40万人（150多个团），
+    各史料口径略有出入；土城战斗敌情误判（原判4个团约6000人、实为6个团万余人）、
+    遵义战役战果（歼击溃敌2个师又8个团、俘敌约3000人）、皎平渡七天七夜渡江等，均采公开党史军史通行记述。
+    页面地图为手绘风格态势示意图，山脉、省界与江河走向不表示精确测绘。
+    参考资料：《中国工农红军第一方面军长征史》《毛泽东年谱》及公开出版的战役研究资料。
+  </p>
+</footer>
+
+<script>
+(function(){
+  var chapters=[].slice.call(document.querySelectorAll('.chapter'));
+  var groups=[].slice.call(document.querySelectorAll('.rgroup'));
+  var navBtns=[].slice.call(document.querySelectorAll('#stepnav button'));
+  var mcTitle=document.getElementById('mcTitle');
+  var mcDate=document.getElementById('mcDate');
+  var mcNote=document.getElementById('mcNote');
+  var meta=[
+    ['序幕 · 重兵合围','1935年1月','红军拟北渡长江 · 蒋军四面合围'],
+    ['一渡赤水 · 西进扎西','1935年1月29日','放弃北渡计划 · 入川南扎西待机'],
+    ['二渡赤水 · 回师黔北','1935年2月18—21日','敌主力远在川南 · 我打空虚黔北'],
+    ['三渡赤水 · 茅台佯动','1935年3月16—17日','公开示形于西 · 诱蒋调兵川南'],
+    ['四渡赤水 · 兵临贵阳','1935年3月21—22日','秘密折返 · 直捣贵阳逼滇军'],
+    ['巧渡金沙江 · 跳出合围','1935年5月3—9日','威逼昆明 · 北渡金沙江脱险']
+  ];
+  var cur=-1;
+  function setStep(i){
+    if(i===cur||i<0||i>=meta.length)return;
+    cur=i;
+    groups.forEach(function(g){
+      var gi=+g.getAttribute('data-g');
+      g.classList.toggle('active',gi===i);
+      g.classList.toggle('trace',gi<i);
+    });
+    navBtns.forEach(function(b){
+      b.classList.toggle('on',+b.getAttribute('data-goto')===i);
+    });
+    mcTitle.textContent=meta[i][0];
+    mcDate.textContent=meta[i][1];
+    mcNote.textContent=meta[i][2];
+  }
+
+  function goStep(i){
+    var t=document.getElementById('step-'+i);
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  navBtns.forEach(function(b){
+    b.addEventListener('click',function(){goStep(+b.getAttribute('data-goto'));});
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowDown'){goStep(Math.min((cur<0?0:cur)+1,5));}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){goStep(Math.max((cur<0?0:cur)-1,0));}
+  });
+
+  // 章节滚动 → 地图推演 + 兵力条生长
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var i=+e.target.getAttribute('data-step');
+      if(e.isIntersecting){
+        setStep(i);
+        e.target.classList.add('active');
+      }else{
+        e.target.classList.remove('active');
+      }
+    });
+  },{rootMargin:'-42% 0px -42% 0px',threshold:0});
+  chapters.forEach(function(c){io.observe(c)});
+
+  // 总结区入场动画
+  var sums=[].slice.call(document.querySelectorAll('[data-sum]'));
+  var io2=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add('active');io2.unobserve(e.target);}
+    });
+  },{rootMargin:'-20% 0px -20% 0px',threshold:0});
+  sums.forEach(function(s){io2.observe(s)});
+
+  setStep(0);
+})();
+</script>
+</body>
+</html>
